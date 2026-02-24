@@ -2,3 +2,4 @@ D2DGRter
 perf*
 testcase/
 obj/
+*.log
