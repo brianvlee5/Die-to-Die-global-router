@@ -69,6 +69,10 @@ test4: | $(OUTPUTDIR)
 	@./D2DGRter $(TESTDIR)/testcase3/testcase3.gmp $(TESTDIR)/testcase3/testcase3.gcl $(TESTDIR)/testcase3/testcase3.cst $(TESTDIR)/testcase3/testcase3.lg
 	@./Evaluator testcase/testcase3 testcase3
 
+test5: | $(OUTPUTDIR)
+	@./D2DGRter $(TESTDIR)/testcase4/testcase4.gmp $(TESTDIR)/testcase4/testcase4.gcl $(TESTDIR)/testcase4/testcase4.cst $(TESTDIR)/testcase4/testcase4.lg
+	@./Evaluator testcase/testcase4 testcase4
+
 check1: | $(OUTPUTDIR)
 	@./Evaluator $(TESTDIR)/testcase0 testcase0
 

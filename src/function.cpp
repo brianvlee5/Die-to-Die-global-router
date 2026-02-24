@@ -288,6 +288,9 @@ void initialRoute(Point &source, Point &target, std::vector<std::vector<GCell>> 
 
 //
 void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &gcell_vec, GridMap &grid_map, std::vector<Point> &routing_path){
+    // --- [測時] 記錄總開始時間 ---
+    auto t_start_all = std::chrono::high_resolution_clock::now();
+
     std::priority_queue<PqNode, std::vector<PqNode>, std::greater<PqNode>> open_list;
     Point source_index, cell_now_index, target_index;
     GCell *source_ptr, *target_ptr;
@@ -305,6 +308,8 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
     source_ptr->layer = M1;
     target_ptr->layer = M1;
 
+    // --- [測時] 開始計算 Grid 初始化時間 ---
+    auto t_init_start = std::chrono::high_resolution_clock::now();
 
     for(int i=0; i<gcell_vec.size(); i++){
         for(int j=0; j<gcell_vec[i].size(); j++){
@@ -318,6 +323,10 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
         }
     }
 
+    auto t_init_end = std::chrono::high_resolution_clock::now();
+    double time_init = std::chrono::duration<double, std::milli>(t_init_end - t_init_start).count();
+    // ----------------------------------------
+
 
     //these two must be modified if via's on them
     PqNode init;
@@ -328,13 +337,25 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
 
     open_list.push(init);
 
+    // 準備時間累加器 (單位：毫秒 ms)
+    double time_pq_pop = 0.0;
+    double time_expansion = 0.0;
+    double time_backtrack = 0.0;
+    int loop_count = 0;
+
     while(!open_list.empty()){
         //std::sort(open_list.begin(), open_list.end(), cmpByCellCost());
         //for(int i=0; i<open_list.size(); i++)
         //    printf("%.2lf\n", gamma*open_list[i]->g_cost + alpha*open_list[i]->h_cost + 2*beta*open_list[i]->of_cost);
         //printf("--------\n");
+
+        // --- [測時] PQ Pop 時間 ---
+        auto t_pq_start = std::chrono::high_resolution_clock::now();
         node_now = open_list.top(); 
         open_list.pop();
+        auto t_pq_end = std::chrono::high_resolution_clock::now();
+        time_pq_pop += std::chrono::duration<double, std::milli>(t_pq_end - t_pq_start).count();
+
 
         GCell *cell_now = node_now.cell;
         cell_now_index = grid_map.getIndex(cell_now->origin);
@@ -345,6 +366,9 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
 
         if(cell_now == target_ptr){
             //printf("found (%d, %d)\n", target_index.x, target_index.y);
+            // --- [測時] Backtrack 時間 ---
+            auto t_bt_start = std::chrono::high_resolution_clock::now();
+
             GCell *f = cell_now;
             f->origin.g_cost = f->g_cost;
             f->origin.h_cost = f->h_cost;
@@ -363,8 +387,24 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
                 routing_path.push_back(f->origin);
             }
             //printf("\n");
+            // --- 總結印出效能報告 ---
+            auto t_end_all = std::chrono::high_resolution_clock::now();
+            double total_time = std::chrono::duration<double, std::milli>(t_end_all - t_start_all).count();
+            
+            printf("\n--- A* Performance Report ---\n");
+            printf("Target Found at (%d, %d), Loops: %d\n", target_index.x, target_index.y, loop_count);
+            printf("1. Grid Init   : %.3f ms\n", time_init);
+            printf("2. PQ Pop      : %.3f ms\n", time_pq_pop);
+            printf("3. Expansion   : %.3f ms\n", time_expansion);
+            printf("4. Backtrack   : %.3f ms\n", time_backtrack);
+            printf("-----------------------------\n");
+            printf("Total Function : %.3f ms\n\n", total_time);
+
             return;
         }
+        // --- [測時] Expansion (展開四周) 時間 ---
+        auto t_exp_start = std::chrono::high_resolution_clock::now();
+
         //right
         GCell *right, *left, *up, *bottom;
         //printf("%d %d\n", cell_now_index.x+1, grid_map.routing_area_w/grid_map.grid_w);
@@ -527,6 +567,10 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
         //remove cell from queue
         cell_now->closed = true;
         cell_now->queued = false;
+
+        auto t_exp_end = std::chrono::high_resolution_clock::now();
+        time_expansion += std::chrono::duration<double, std::milli>(t_exp_end - t_exp_start).count();
+
     }
     //printf("not found\n");
 
