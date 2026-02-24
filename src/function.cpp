@@ -305,7 +305,6 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
     source_ptr->layer = M1;
     target_ptr->layer = M1;
 
-    printf("pass\n");
 
     for(int i=0; i<gcell_vec.size(); i++){
         for(int j=0; j<gcell_vec[i].size(); j++){

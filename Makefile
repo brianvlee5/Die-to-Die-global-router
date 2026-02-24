@@ -13,7 +13,7 @@ SRCS := $(wildcard $(SRCDIR)/*.cpp)
 OBJS := $(patsubst $(SRCDIR)/%.cpp,$(OBJDIR)/%.o,$(SRCS))
 DEPS := $(patsubst $(SRCDIR)/%.cpp,$(OBJDIR)/%.d,$(SRCS))
 
-TESTDIR := publicCase
+TESTDIR := testcase
 OUTPUTDIR := result
 VISUALDIR := visualize
 
@@ -36,7 +36,8 @@ $(OBJDIR)/%.o: $(SRCDIR)/%.cpp | $(OBJDIR) Makefile
 	$(CXX) $(CXXFLAGS) $(LINKFLAGS) -MMD -c $< -o $@
 
 testperf:
-	@perf record ./D2DGRter testcase/testcase0.gmp testcase/testcase0.gcl testcase/testcase0.cst testcase/testcase0.lg
+	@perf record ./D2DGRter $(TESTDIR)/testcase3/testcase3.gmp $(TESTDIR)/testcase3/testcase3.gcl $(TESTDIR)/testcase3/testcase3.cst $(TESTDIR)/testcase3/testcase3.lg
+	@./Evaluator testcase/testcase3 testcase3
 
 test:
 	@./D2DGRter $(TESTDIR)/testcase0/testcase0.gmp $(TESTDIR)/testcase0/testcase0.gcl $(TESTDIR)/testcase0/testcase0.cst $(TESTDIR)/testcase0/testcase0.lg $(OUTPUTDIR)/testcase0.drawlg
@@ -54,16 +55,19 @@ check:
 
 test1: | $(OUTPUTDIR)
 	@./D2DGRter $(TESTDIR)/testcase0/testcase0.gmp $(TESTDIR)/testcase0/testcase0.gcl $(TESTDIR)/testcase0/testcase0.cst $(TESTDIR)/testcase0/testcase0.lg
+	@./Evaluator testcase/testcase0 testcase0
 
 test2: | $(OUTPUTDIR)
-	@./D2DGRter $(TESTDIR)/testcase1/testcase1.gmp $(TESTDIR)/testcase1/testcase1.gcl $(TESTDIR)/testcase1/testcase1.cst $(TESTDIR)/testcase1/testcase1.lg $(OUTPUTDIR)/testcase1.drawlg
+	@./D2DGRter $(TESTDIR)/testcase1/testcase1.gmp $(TESTDIR)/testcase1/testcase1.gcl $(TESTDIR)/testcase1/testcase1.cst $(TESTDIR)/testcase1/testcase1.lg
+	@./Evaluator testcase/testcase1 testcase1
 
 test3: | $(OUTPUTDIR)
-	@./D2DGRter $(TESTDIR)/testcase2/testcase2.gmp $(TESTDIR)/testcase2/testcase2.gcl $(TESTDIR)/testcase2/testcase2.cst $(TESTDIR)/testcase2/testcase2.lg $(OUTPUTDIR)/testcase2.drawlg
+	@./D2DGRter $(TESTDIR)/testcase2/testcase2.gmp $(TESTDIR)/testcase2/testcase2.gcl $(TESTDIR)/testcase2/testcase2.cst $(TESTDIR)/testcase2/testcase2.lg
+	@./Evaluator testcase/testcase2 testcase2
 
-test4: |$(OUTPUTDIR)
-	@./D2DGRter testcase/testcase0.gmp testcase/testcase0.gcl testcase/testcase0.cst testcase/testcase0.lg $(OUTPUTDIR)/testcase0.drawlg
-	@./Evaluator testcase testcase0
+test4: | $(OUTPUTDIR)
+	@./D2DGRter $(TESTDIR)/testcase3/testcase3.gmp $(TESTDIR)/testcase3/testcase3.gcl $(TESTDIR)/testcase3/testcase3.cst $(TESTDIR)/testcase3/testcase3.lg
+	@./Evaluator testcase/testcase3 testcase3
 
 check1: | $(OUTPUTDIR)
 	@./Evaluator $(TESTDIR)/testcase0 testcase0

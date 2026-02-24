@@ -22,10 +22,7 @@ int main(int argc, char *argv[]){
     std::vector<std::vector<Point>> routing_paths;
     std::vector<Net> net_vec;
 
-    printf("pass\n");
     readInput(gmp_input, gcl_input, cst_input, grid_map, gcell_vec);
-
-    printf("pass\n");
     //reset gcell edge occupied
     for(int i=0; i<gcell_vec.size(); i++){
         for(int j=0; j<gcell_vec[i].size(); j++){
@@ -54,7 +51,7 @@ int main(int argc, char *argv[]){
         tmp_net.routing_path = routing_path;
         net_vec.push_back(tmp_net);
         routing_paths.push_back(routing_path);
-        //printf("finish routing n%d\n", i);
+        printf("finish routing n%d\n", i);
     }
 
     //double total_cost = 0;
