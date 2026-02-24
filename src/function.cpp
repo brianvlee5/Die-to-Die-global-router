@@ -98,197 +98,9 @@ void readInput(std::ifstream &gmp_input, std::ifstream &gcl_input, std::ifstream
     }
     grid_map.max_cell_cost = max_cost;
 
-    //for(int i=0; i<cell_num_v; i++){
-    //    for(int j=0; j<cell_num_h; j++){
-    //        printf("%lf ", grid_map.cost_map2[i][j]);
-    //    }
-    //    printf("\n");
-    //}
-
-
-
-
 }
 
-/*
-void initialRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &gcell_vec, GridMap &grid_map, std::vector<Point> &routing_path){
-    std::priority_queue<GCell*> open_list;
-    Point source_index, cell_now_index, target_index;
-    GCell* cell_now, *source_ptr, *target_ptr;
-    double alpha, beta, gamma, delta;
-    alpha = grid_map.alpha;
-    beta = grid_map.beta;
-    gamma = grid_map.gamma;
-    delta = grid_map.delta;
-
-    source_index = grid_map.getIndex(source);  
-    target_index = grid_map.getIndex(target);  
-    source_ptr = &gcell_vec[source_index.y][source_index.x];
-    target_ptr = &gcell_vec[target_index.y][target_index.x];
-    source_ptr->layer = M1;
-    target_ptr->layer = M1;
-
-    for(int i=0; i<gcell_vec.size(); i++){
-        for(int j=0; j<gcell_vec[i].size(); j++){
-            gcell_vec[i][j].h_cost = (abs(gcell_vec[i][j].origin.x - target_ptr->origin.x) + abs(gcell_vec[i][j].origin.y - target_ptr->origin.y));
-            gcell_vec[i][j].g_cost = INITIAL_COST;//infinity
-            gcell_vec[i][j].of_cost = 0;
-            gcell_vec[i][j].queued = false;
-            gcell_vec[i][j].father = nullptr;
-            gcell_vec[i][j].closed = false;
-        }
-    }
-
-
-    //these two must be modified if via's on them
-    source_ptr->g_cost = grid_map.cost_map1[cell_now_index.y][cell_now_index.x];
-    open_list.push_back(source_ptr);
-    source_ptr->queued = true;
-
-    while(!open_list.empty()){
-        std::sort(open_list.begin(), open_list.end(), cmpByCellCost2());
-        cell_now = open_list.back(); 
-        open_list.pop_back();
-        cell_now_index = grid_map.getIndex(cell_now->origin);
-        //cell_now->print();
-
-        if(cell_now == target_ptr){
-            //printf("found (%d, %d)\n", target_index.x, target_index.y);
-            GCell *f = cell_now;
-            f->origin.g_cost = f->g_cost;
-            f->origin.h_cost = f->h_cost;
-            routing_path.push_back(f->origin);
-            while(f->father != nullptr){
-
-                if(f->father->origin.y != f->origin.y)
-                    f->be_occupied++;
-                else
-                    f->le_occupied++;
-
-                f = f->father;
-                f->origin.g_cost = f->g_cost;
-                f->origin.h_cost = f->h_cost;
-                routing_path.push_back(f->origin);
-            }
-            //printf("\n");
-            return;
-        }
-        //right
-        GCell *right, *left, *up, *bottom;
-        //printf("%d %d\n", cell_now_index.x+1, grid_map.routing_area_w/grid_map.grid_w);
-        if((cell_now_index.x+1) < grid_map.routing_area_w/grid_map.grid_w){
-            double tentative_gscore;
-            double via_wei_cost = grid_map.delta * grid_map.via_cost + grid_map.gamma * 0.5 * (grid_map.cost_map1[cell_now_index.y][cell_now_index.x] + grid_map.cost_map2[cell_now_index.y][cell_now_index.x]);
-
-            if(cell_now->layer == M1)
-                tentative_gscore = grid_map.cost_map2[cell_now_index.y][cell_now_index.x+1] + cell_now->g_cost + via_wei_cost - grid_map.cost_map1[cell_now_index.y][cell_now_index.x];
-            else
-                tentative_gscore = grid_map.cost_map2[cell_now_index.y][cell_now_index.x+1] + cell_now->g_cost;
-
-            right = &gcell_vec[cell_now_index.y][cell_now_index.x+1];
-
-            if(right->closed == false){
-                //printf("%.2lf: %.2lf\n", alpha * tentative_gscore + beta * cell_now->h_cost, right->getCost(alpha, beta));
-                if(tentative_gscore < right->g_cost || right->g_cost == INITIAL_COST){
-                    right->g_cost = tentative_gscore;
-                    right->layer = M2;
-                    right->father = cell_now;
-                }
-                if(right->queued == false){
-                    open_list.push_back(right);
-                    right->queued = true;
-                }
-            }
-        }
-        if((cell_now_index.x-1) >= 0){
-            double tentative_gscore; 
-            double via_wei_cost = grid_map.delta * grid_map.via_cost + grid_map.gamma * 0.5 * (grid_map.cost_map1[cell_now_index.y][cell_now_index.x] + grid_map.cost_map2[cell_now_index.y][cell_now_index.x]);
-            double overflow_cost;
-
-            if(cell_now->layer == M1)
-                tentative_gscore = grid_map.cost_map2[cell_now_index.y][cell_now_index.x-1] + cell_now->g_cost + via_wei_cost - grid_map.cost_map1[cell_now_index.y][cell_now_index.x];
-            else
-                tentative_gscore = grid_map.cost_map2[cell_now_index.y][cell_now_index.x-1] + cell_now->g_cost;
-
-            left = &gcell_vec[cell_now_index.y][cell_now_index.x-1];
-
-
-            if(left->closed == false){
-                //printf("%.2lf: %.2lf\n", alpha * tentative_gscore + beta * cell_now->h_cost, left->getCost(alpha, beta));
-                if(tentative_gscore < left->g_cost || left->g_cost == INITIAL_COST){
-                    left->g_cost = tentative_gscore;   
-                    left->layer = M2;
-                    left->father = cell_now;
-                }
-                if(left->queued == false){
-                    open_list.push_back(left);
-                    left->queued = true;
-                }
-            }
-        }
-        if((cell_now_index.y+1) < grid_map.routing_area_h/grid_map.grid_h){
-            double tentative_gscore; 
-            double via_wei_cost = grid_map.delta * grid_map.via_cost + grid_map.gamma * 0.5 * (grid_map.cost_map1[cell_now_index.y][cell_now_index.x] + grid_map.cost_map2[cell_now_index.y][cell_now_index.x]);
-
-            if(cell_now->layer == M1)
-                tentative_gscore = grid_map.cost_map1[cell_now_index.y+1][cell_now_index.x] + cell_now->g_cost;
-            else
-                tentative_gscore = grid_map.cost_map1[cell_now_index.y+1][cell_now_index.x] + cell_now->g_cost + via_wei_cost - grid_map.cost_map2[cell_now_index.y][cell_now_index.x];
-
-            up = &gcell_vec[cell_now_index.y+1][cell_now_index.x];
-
-
-            if(up->closed == false){ 
-                //printf("%.2lf: %.2lf\n", alpha * tentative_gscore + beta * cell_now->h_cost, up->getCost(alpha, beta));
-                if(tentative_gscore < up->g_cost || up->g_cost == INITIAL_COST){
-                    up->g_cost = tentative_gscore;     
-                    up->layer = M1;
-                    up->father = cell_now;
-                }
-                if(up->queued == false){
-                    open_list.push_back(up);
-                    up->queued = true;
-                }
-            }
-        }
-        if((cell_now_index.y-1) >= 0){ 
-            double tentative_gscore; 
-            double via_wei_cost = grid_map.delta * grid_map.via_cost + grid_map.gamma * 0.5 * (grid_map.cost_map1[cell_now_index.y][cell_now_index.x] + grid_map.cost_map2[cell_now_index.y][cell_now_index.x]);
-            double overflow_cost;
-
-            if(cell_now->layer == M1)
-                tentative_gscore = grid_map.cost_map1[cell_now_index.y-1][cell_now_index.x] + cell_now->g_cost;
-            else
-                tentative_gscore = grid_map.cost_map1[cell_now_index.y-1][cell_now_index.x] + cell_now->g_cost + via_wei_cost - grid_map.cost_map2[cell_now_index.y][cell_now_index.x];
-
-            bottom = &gcell_vec[cell_now_index.y-1][cell_now_index.x];
-
-
-            if(bottom->closed == false){
-                //printf("%.2lf: %.2lf\n", alpha * tentative_gscore + beta * cell_now->h_cost, bottom->getCost(alpha, beta));
-                if(tentative_gscore < bottom->g_cost || bottom->g_cost == INITIAL_COST){
-                    bottom->g_cost = tentative_gscore;
-                    bottom->layer = M1;
-                    bottom->father = cell_now;
-                }
-                if(bottom->queued == false){
-                    open_list.push_back(bottom);
-                    bottom->queued = true;
-                }
-            }
-        }
-        //remove cell from queue
-        cell_now->closed = true;
-        cell_now->queued = false;
-    }
-    printf("not found\n");
-
-}
-*/
-
-//
 void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &gcell_vec, GridMap &grid_map, std::vector<Point> &routing_path){
-    // --- [測時] 記錄總開始時間 ---
     auto t_start_all = std::chrono::high_resolution_clock::now();
 
     std::priority_queue<PqNode, std::vector<PqNode>, std::greater<PqNode>> open_list;
@@ -308,7 +120,6 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
     source_ptr->layer = M1;
     target_ptr->layer = M1;
 
-    // --- [測時] 開始計算 Grid 初始化時間 ---
     auto t_init_start = std::chrono::high_resolution_clock::now();
 
     for(int i=0; i<gcell_vec.size(); i++){
@@ -325,7 +136,6 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
 
     auto t_init_end = std::chrono::high_resolution_clock::now();
     double time_init = std::chrono::duration<double, std::milli>(t_init_end - t_init_start).count();
-    // ----------------------------------------
 
 
     //these two must be modified if via's on them
@@ -337,19 +147,12 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
 
     open_list.push(init);
 
-    // 準備時間累加器 (單位：毫秒 ms)
     double time_pq_pop = 0.0;
     double time_expansion = 0.0;
     double time_backtrack = 0.0;
     int loop_count = 0;
 
     while(!open_list.empty()){
-        //std::sort(open_list.begin(), open_list.end(), cmpByCellCost());
-        //for(int i=0; i<open_list.size(); i++)
-        //    printf("%.2lf\n", gamma*open_list[i]->g_cost + alpha*open_list[i]->h_cost + 2*beta*open_list[i]->of_cost);
-        //printf("--------\n");
-
-        // --- [測時] PQ Pop 時間 ---
         auto t_pq_start = std::chrono::high_resolution_clock::now();
         node_now = open_list.top(); 
         open_list.pop();
@@ -359,14 +162,11 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
 
         GCell *cell_now = node_now.cell;
         cell_now_index = grid_map.getIndex(cell_now->origin);
-        //cell_now->print();
 
         if(cell_now->getCost(alpha, beta, gamma) < node_now.f_cost)
             continue;
 
         if(cell_now == target_ptr){
-            //printf("found (%d, %d)\n", target_index.x, target_index.y);
-            // --- [測時] Backtrack 時間 ---
             auto t_bt_start = std::chrono::high_resolution_clock::now();
 
             GCell *f = cell_now;
@@ -386,8 +186,6 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
                 f->origin.of_cost = f->of_cost;
                 routing_path.push_back(f->origin);
             }
-            //printf("\n");
-            // --- 總結印出效能報告 ---
             auto t_end_all = std::chrono::high_resolution_clock::now();
             double total_time = std::chrono::duration<double, std::milli>(t_end_all - t_start_all).count();
             
@@ -402,12 +200,10 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
 
             return;
         }
-        // --- [測時] Expansion (展開四周) 時間 ---
         auto t_exp_start = std::chrono::high_resolution_clock::now();
 
         //right
         GCell *right, *left, *up, *bottom;
-        //printf("%d %d\n", cell_now_index.x+1, grid_map.routing_area_w/grid_map.grid_w);
         //check the right cell of current cell
         if((cell_now_index.x+1) < grid_map.routing_area_w/grid_map.grid_w){
             double tentative_gscore;
@@ -427,9 +223,7 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
                 overflow_cost = 0;
 
             if(right->closed == false && right->queued == false){
-                //printf("%.2lf: %.2lf\n", alpha * tentative_gscore + beta * cell_now->h_cost, right->getCost(alpha, beta));
                 if(gamma * tentative_gscore + alpha * right->wire_length + beta * overflow_cost < right->getCost(alpha, beta, gamma) || right->g_cost == INITIAL_COST){
-                //if(tentative_gscore < right->g_cost || right->g_cost == INITIAL_COST){
                     right->of_cost = overflow_cost;
                     right->g_cost = tentative_gscore;
                     right->wire_length = grid_map.grid_w + cell_now->wire_length;
@@ -442,7 +236,6 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
                     right_store.cell = right;
                     right_store.f_cost = right->getCost(alpha, beta, gamma);
                     open_list.push(right_store);
-                    //open_list.push_back(right);
                     right->queued = true;
                 }
             }
@@ -466,9 +259,7 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
                 overflow_cost = 0;
 
             if(left->closed == false && left->queued == false){
-                //printf("%.2lf: %.2lf\n", alpha * tentative_gscore + beta * cell_now->h_cost, left->getCost(alpha, beta));
                 if(gamma * tentative_gscore + beta * overflow_cost + alpha * left->wire_length < left->getCost(alpha, beta, gamma) || left->g_cost == INITIAL_COST){
-                //if(tentative_gscore < left->g_cost || left->g_cost == INITIAL_COST){
                     cell_now->of_cost = overflow_cost;
                     left->g_cost = tentative_gscore;   
                     left->wire_length = grid_map.grid_w + cell_now->wire_length;
@@ -505,9 +296,7 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
                 overflow_cost = 0;
 
             if(up->closed == false && up->queued == false){ 
-                //printf("%.2lf: %.2lf\n", alpha * tentative_gscore + beta * cell_now->h_cost, up->getCost(alpha, beta));
                 if(gamma * tentative_gscore + beta * overflow_cost + alpha * up->wire_length < up->getCost(alpha, beta, gamma) || up->g_cost == INITIAL_COST){
-                //if(tentative_gscore < up->g_cost || up->g_cost == INITIAL_COST){
                     up->of_cost = overflow_cost;
                     up->g_cost = tentative_gscore;     
                     up->wire_length = grid_map.grid_h + cell_now->wire_length;
@@ -544,9 +333,7 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
                 overflow_cost = 0;
 
             if(bottom->closed == false && bottom->queued == false){
-                //printf("%.2lf: %.2lf\n", alpha * tentative_gscore + beta * cell_now->h_cost, bottom->getCost(alpha, beta));
                 if(gamma* tentative_gscore + beta * overflow_cost + alpha * bottom->wire_length < bottom->getCost(alpha, beta, gamma) || bottom->g_cost == INITIAL_COST){
-                //if(tentative_gscore < bottom->g_cost || bottom->g_cost == INITIAL_COST){
                     cell_now->of_cost = overflow_cost;
                     bottom->wire_length = grid_map.grid_h + cell_now->wire_length;
                     bottom->g_cost = tentative_gscore;
@@ -559,7 +346,6 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
                     bottom_store.cell = bottom;
                     bottom_store.f_cost = bottom->getCost(alpha, beta, gamma);
                     open_list.push(bottom_store);
-                    //open_list.push_back(bottom);
                     bottom->queued = true;
                 }
             }
@@ -572,7 +358,6 @@ void aStarRoute(Point &source, Point &target, std::vector<std::vector<GCell>> &g
         time_expansion += std::chrono::duration<double, std::milli>(t_exp_end - t_exp_start).count();
 
     }
-    //printf("not found\n");
 
 }
 
@@ -633,7 +418,6 @@ void outputResult(std::ofstream &lg_output, std::vector<std::vector<Point>> &rou
         }
         lg_output << ".end\n";
     }
-    //printf("finish output result\n");
 }
 
 void insertCell(std::vector<GCell*> &open_list, GCell *cell_now, double &alpha, double &beta, double &gamma, double &delta){

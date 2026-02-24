@@ -34,10 +34,10 @@ public:
 };
 
 struct PqNode {
-    double f_cost; // 這是「推入當下」的總成本快照，PQ 根據這個來排序
-    GCell* cell;   // 指向實際的網格
+    double f_cost; // the cost when the node is pushed
+    GCell* cell;   // points to the actual cell
 
-    // 因為 priority_queue 預設是 Max-Heap，我們要反轉大於小於符號變成 Min-Heap
+    // because priority queue is max heap, we have to reverse the >
     bool operator>(const PqNode& other) const {
         return f_cost > other.f_cost;
     }

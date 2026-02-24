@@ -14,7 +14,6 @@ int main(int argc, char *argv[]){
     gcl_input.open(argv[2]);
     cst_input.open(argv[3]);
     lg_output.open(argv[4]);
-    //draw_output.open(argv[5]);
 
 //====================================================
 //                  Test
@@ -31,17 +30,6 @@ int main(int argc, char *argv[]){
         }
     }
 
-    //for(int i=0; i<grid_map.bump_vec1.size(); i++){
-    //    Net tmp_net;
-    //    tmp_net.index = i+1;
-    //    std::vector<Point> routing_path;
-    //    initialRoute(grid_map.bump_vec1[i], grid_map.bump_vec2[i], gcell_vec, grid_map, routing_path);
-    //    tmp_net.routing_path = routing_path;
-    //    net_vec.push_back(tmp_net);
-    //    routing_paths.push_back(routing_path);
-    //    printf("finish routing n%d\n", i);
-    //}
-    //printf("finish initial route\n");
 
     for(int i=0; i<grid_map.bump_vec1.size(); i++){
         Net tmp_net;
@@ -54,17 +42,8 @@ int main(int argc, char *argv[]){
         printf("finish routing n%d\n", i);
     }
 
-    //double total_cost = 0;
-    //for(auto &n: net_vec){
-    //    printf("Net %d\n", n.index);
-    //    printf("total_cost: %.2lf\n\n", n.getCost(grid_map, gcell_vec));
-    //    total_cost += n.getCost(grid_map, gcell_vec);
-    //}
-    //printf("total cost: %.2lf\n", total_cost);
-
     outputResult(lg_output, routing_paths, grid_map);
 
-    //outputDrawLg(draw_output, grid_map, routing_paths);
 
     gmp_input.close();
     gcl_input.close();

@@ -70,7 +70,6 @@ double Net::getCost(GridMap &grid_map, std::vector<std::vector<GCell>> &gcell_ve
     g_cost = 0;
     wire_length = 0;
     of_cost = 0;
-    //printf("net %d\n", index);
     for(int i=0; i<routing_path.size(); i++){
         if(i != routing_path.size()-1){
             if(routing_path[i+1].x != routing_path[i].x){
@@ -90,7 +89,5 @@ double Net::getCost(GridMap &grid_map, std::vector<std::vector<GCell>> &gcell_ve
     }
     g_cost = routing_path[0].g_cost;
 
-    //printf("g: %.2lf\n", g_cost);
-    //printf("wl: %.2lf\n", wire_length);
     return grid_map.gamma * g_cost + grid_map.alpha * wire_length;
 }
