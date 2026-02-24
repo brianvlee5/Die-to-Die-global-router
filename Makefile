@@ -35,6 +35,9 @@ D2DGRter: main.cpp $(OBJS)
 $(OBJDIR)/%.o: $(SRCDIR)/%.cpp | $(OBJDIR) Makefile
 	$(CXX) $(CXXFLAGS) $(LINKFLAGS) -MMD -c $< -o $@
 
+testperf:
+	@perf record ./D2DGRter testcase/testcase0.gmp testcase/testcase0.gcl testcase/testcase0.cst testcase/testcase0.lg
+
 test:
 	@./D2DGRter $(TESTDIR)/testcase0/testcase0.gmp $(TESTDIR)/testcase0/testcase0.gcl $(TESTDIR)/testcase0/testcase0.cst $(TESTDIR)/testcase0/testcase0.lg $(OUTPUTDIR)/testcase0.drawlg
 	@./D2DGRter $(TESTDIR)/testcase1/testcase1.gmp $(TESTDIR)/testcase1/testcase1.gcl $(TESTDIR)/testcase1/testcase1.cst $(TESTDIR)/testcase1/testcase1.lg $(OUTPUTDIR)/testcase1.drawlg
@@ -50,7 +53,7 @@ check:
 	@./Evaluator $(TESTDIR)/testcase4 testcase4
 
 test1: | $(OUTPUTDIR)
-	@./D2DGRter $(TESTDIR)/testcase0/testcase0.gmp $(TESTDIR)/testcase0/testcase0.gcl $(TESTDIR)/testcase0/testcase0.cst $(TESTDIR)/testcase0/testcase0.lg $(OUTPUTDIR)/testcase0.drawlg
+	@./D2DGRter $(TESTDIR)/testcase0/testcase0.gmp $(TESTDIR)/testcase0/testcase0.gcl $(TESTDIR)/testcase0/testcase0.cst $(TESTDIR)/testcase0/testcase0.lg
 
 test2: | $(OUTPUTDIR)
 	@./D2DGRter $(TESTDIR)/testcase1/testcase1.gmp $(TESTDIR)/testcase1/testcase1.gcl $(TESTDIR)/testcase1/testcase1.cst $(TESTDIR)/testcase1/testcase1.lg $(OUTPUTDIR)/testcase1.drawlg

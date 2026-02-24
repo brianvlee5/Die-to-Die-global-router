@@ -21,8 +21,11 @@ int main(int argc, char *argv[]){
 //====================================================
     std::vector<std::vector<Point>> routing_paths;
     std::vector<Net> net_vec;
+
+    printf("pass\n");
     readInput(gmp_input, gcl_input, cst_input, grid_map, gcell_vec);
 
+    printf("pass\n");
     //reset gcell edge occupied
     for(int i=0; i<gcell_vec.size(); i++){
         for(int j=0; j<gcell_vec[i].size(); j++){

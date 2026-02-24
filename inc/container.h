@@ -8,6 +8,8 @@
 #include <stdio.h>
 #include <vector>
 
+class GCell;
+
 class Point{
 public:
     int x = 0, y = 0;
@@ -29,6 +31,16 @@ public:
     std::vector<std::vector<double>> cost_map1, cost_map2;
 
     Point getIndex(Point cell_origin);
+};
+
+struct PqNode {
+    double f_cost; // 這是「推入當下」的總成本快照，PQ 根據這個來排序
+    GCell* cell;   // 指向實際的網格
+
+    // 因為 priority_queue 預設是 Max-Heap，我們要反轉大於小於符號變成 Min-Heap
+    bool operator>(const PqNode& other) const {
+        return f_cost > other.f_cost;
+    }
 };
 
 class GCell{
